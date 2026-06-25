@@ -1,0 +1,142 @@
+classDiagram
+    direction TB
+
+    %% ===================== Control del juego =====================
+    class Juego {
+        -list~Cocina~ niveles
+        -int nivelActual
+        -str estado
+        -str dificultad
+        -int record
+        +iniciar()
+        +siguienteNivel()
+        +repetirNivel()
+        +cambiarDificultad()
+        +verificarFinJuego()
+    }
+
+    class Cocina {
+        -str tematica
+        -int tiempo
+        -int puntajeMinimo
+        -int puntaje
+        -int combo
+        -list~Chef~ chefs
+        -list~Estacion~ estaciones
+        -list~Receta~ ordenes
+        -list eventos
+        +generarReceta() Receta
+        +actualizar()
+        +interactuarChefActivo() Receta
+        +intentarEntregar() Receta
+        +multiplicadorCombo() int
+        +verificarFinNivel() bool
+    }
+
+    class Almacenamiento {
+        <<módulo>>
+        +cargarRecord() int
+        +guardarRecord(valor) bool
+    }
+
+    class Chef {
+        -str nombre
+        -tuple posicion
+        -str direccion
+        -Ingrediente ingredienteEnMano
+        +mover()
+        +interactuar()
+        +manoLibre() bool
+        +tomar(ingrediente)
+        +soltar() Ingrediente
+    }
+
+    class Receta {
+        -list~Ingrediente~ listaIngredientes
+        -int puntosReceta
+        -int puntosActuales
+        -int maxTimeReceta
+        -int tiempoRestante
+        -float intervaloMitad
+        +compararReceta(plato) bool
+        +actualizar(dt)
+        +estaVencida() bool
+        +enDescuento() bool
+    }
+
+    class Plato {
+        -list~Ingrediente~ ingredientes
+        +agregar(ingrediente)
+        +vaciar()
+    }
+
+    %% ===================== Ingredientes (herencia) =====================
+    class Ingrediente {
+        -str nombre
+        -str estado
+        -list pasosRequeridos
+        -int pasoActual
+        +avanzarPaso(paso)
+        +estaListo() bool
+        +quemar()
+        +estaQuemado() bool
+    }
+    class VegetalesYFrutas
+    class PanesYBases
+    class Proteina {
+        -bool cocinada
+    }
+
+    %% ===================== Estaciones (herencia) =====================
+    class Estacion {
+        -str nombre
+        -tuple posicion
+        -list ingredientesAceptados
+        +interactuar(chef)
+        +actualizar(dt)
+    }
+    class Despensa {
+        -str ingredienteQueDispensa
+    }
+    class EstacionEntrega {
+        -list~Plato~ platos
+    }
+    class EstacionTrabajo {
+        -str paso
+        -Ingrediente ingrediente
+        -float progreso
+        -bool terminado
+        -bool puedeQuemar
+        +acepta(ingrediente) bool
+    }
+    class Sarten
+    class TablaDePicar
+    class Freidora
+    class Basurero
+    class Mesa {
+        -Ingrediente ingrediente
+    }
+
+    %% ===================== Relaciones =====================
+    Juego "1" *-- "1..3" Cocina : gestiona
+    Juego ..> Almacenamiento : guarda récord
+    Cocina "1" *-- "2" Chef : controla
+    Cocina "1" *-- "*" Estacion : contiene
+    Cocina "1" o-- "*" Receta : ordenes
+    Chef "1" --> "0..1" Ingrediente : sostiene
+    Receta "1" o-- "1..*" Ingrediente : pide
+    Plato "1" o-- "*" Ingrediente : acumula
+    EstacionEntrega "1" *-- "1..*" Plato : tiene
+
+    Ingrediente <|-- VegetalesYFrutas
+    Ingrediente <|-- PanesYBases
+    Ingrediente <|-- Proteina
+
+    Estacion <|-- Despensa
+    Estacion <|-- EstacionEntrega
+    Estacion <|-- EstacionTrabajo
+    Estacion <|-- Basurero
+    Estacion <|-- Mesa
+    EstacionTrabajo <|-- Sarten
+    EstacionTrabajo <|-- TablaDePicar
+    EstacionTrabajo <|-- Freidora
